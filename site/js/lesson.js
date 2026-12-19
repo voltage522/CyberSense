@@ -21,6 +21,7 @@ const firstTry = new Set();   // задания, решённые с перво�
 function start() {
   if (!node) return message('Урок не найден', 'Вернитесь на карту и выберите урок.');
   if (node.status === 'locked') return message('Урок пока закрыт', 'Сначала пройдите предыдущие уроки на карте.');
+  if (!node.steps || node.steps.length === 0) return message('В уроке пока нет заданий', 'Вернитесь на карту и выберите другой урок.');
   document.title = `${node.title} — CyberSense`;
   steps = isTest ? shuffle(node.steps) : node.steps;
   queue = steps.map((step, i) => ({ step, i, retry: false }));
@@ -109,6 +110,7 @@ function finish() {
   foot.className = 'lesson-foot done';
   fb.innerHTML = '';
   bar.style.width = '100%';
+  bar.parentElement.setAttribute('aria-valuenow', '100');
   stage.innerHTML = `
     <div class="narrow finish">
       <div class="stars-row" aria-label="Звёзд: ${stars} из 3">
@@ -169,6 +171,8 @@ function quit() {
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Enter') {
+    if (e.target.closest('#quit, a, summary')) return;
+    if (e.target.matches('.opt:not([aria-pressed="true"]), .url-chip:not([aria-pressed="true"]), .seg-btn:not([aria-pressed="true"]), .order-chip, .order-item') && e.target.matches(':focus-visible')) return;
     if (!action.disabled) { e.preventDefault(); action.click(); }
     return;
   }

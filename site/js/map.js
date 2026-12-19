@@ -7,9 +7,11 @@ const OFFSETS = [0, 56, 84, 56, 0, -56, -84, -56]; // смещение узло�
 renderTopbar('map');
 renderGoal();
 renderLegend();
+renderSources();
 renderWelcome();
 renderUnits();
 drawRoutes();
+document.fonts?.ready.then(drawRoutes);
 window.addEventListener('resize', drawRoutes);
 
 // ---------------------------------------------------------------- разделы
@@ -69,6 +71,14 @@ function renderUnits() {
     e.stopPropagation();
     openPop(btn);
   }));
+
+  document.querySelectorAll('.cheat').forEach(det => det.addEventListener('toggle', () => {
+    if (!det.open) return;
+    if (!pop.hidden) closePop();
+    document.querySelectorAll('.cheat[open]').forEach(other => {
+      if (other !== det) other.open = false;
+    });
+  }));
 }
 
 // Линия тропы между узлами (SVG поверх фона, под кнопками).
@@ -96,6 +106,7 @@ let popFor = null;
 
 function openPop(btn) {
   if (popFor === btn) return closePop();
+  document.querySelectorAll('.cheat[open]').forEach(d => { d.open = false; });
   const n = nodes.find(x => x.id === btn.dataset.id);
   const kindName = { lesson: 'Урок', quiz: 'Мини-квиз', test: 'Испытание раздела' }[n.kind];
   let body;
@@ -117,7 +128,7 @@ function openPop(btn) {
   // Позиция: под узлом, по центру, в пределах экрана.
   const r = btn.getBoundingClientRect();
   const w = pop.offsetWidth;
-  const left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), window.innerWidth - w - 12);
+  const left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 12));
   pop.style.left = left + window.scrollX + 'px';
   pop.style.top = r.bottom + window.scrollY + 14 + 'px';
   pop.style.setProperty('--arrow', `${r.left + r.width / 2 - left}px`);
@@ -129,8 +140,17 @@ function closePop() {
   if (popFor) popFor.focus({ preventScroll: true });
   popFor = null;
 }
-document.addEventListener('click', e => { if (!pop.hidden && !pop.contains(e.target)) closePop(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) closePop(); });
+document.addEventListener('click', e => {
+  if (!pop.hidden && !pop.contains(e.target)) closePop();
+  if (!e.target.closest('.cheat')) {
+    document.querySelectorAll('.cheat[open]').forEach(d => { d.open = false; });
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!pop.hidden) closePop();
+  document.querySelectorAll('.cheat[open]').forEach(d => { d.open = false; });
+});
 window.addEventListener('resize', () => { if (!pop.hidden) closePop(); });
 
 // ---------------------------------------------------------------- цель дня и подсказки
@@ -156,6 +176,17 @@ function renderLegend() {
   const V = CS_DATA.verdicts;
   document.getElementById('legend').innerHTML = Object.keys(V).map(k =>
     `<dt class="tone-${k}">${icon(VERDICT_ICON[k])}${V[k].label}</dt><dd>${esc(V[k].hint)}</dd>`).join('');
+}
+
+function renderSources() {
+  const el = document.getElementById('sources');
+  if (!el || !CS_DATA.sources) return;
+  const list = Object.values(CS_DATA.sources);
+  el.innerHTML = `
+    <h2 class="side-title">Источники рекомендаций</h2>
+    <ul class="sources-list">
+      ${list.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></li>`).join('')}
+    </ul>`;
 }
 
 function renderWelcome() {

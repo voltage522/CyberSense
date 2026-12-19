@@ -11,7 +11,14 @@ const Store = (() => {
   function load() {
     try {
       const d = JSON.parse(localStorage.getItem(KEY));
-      return d && d.nodes ? d : { xp: 0, days: {}, nodes: {} };
+      if (!d || typeof d !== 'object' || !d.nodes || typeof d.nodes !== 'object' || Array.isArray(d.nodes)) {
+        return { xp: 0, days: {}, nodes: {} };
+      }
+      return {
+        xp: Number.isFinite(Number(d.xp)) ? Number(d.xp) : 0,
+        days: d.days && typeof d.days === 'object' && !Array.isArray(d.days) ? d.days : {},
+        nodes: d.nodes
+      };
     } catch (e) { return memory; }
   }
   function save(d) {

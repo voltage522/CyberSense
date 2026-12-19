@@ -39,7 +39,44 @@ The interface and lessons are currently in Russian.
 - **Suspicious** — worth checking through another, trusted channel.
 - **Scam** — clear signs of fraud.
 
-## Note
+## Project structure
 
+```text
+cybersense/
+├── app.py                   # Optional local Flask server for site/
+├── requirements.txt         # Python dependency (flask>=3.0)
+├── SOURCES.md               # Verified educational sources for scenarios
+├── .github/workflows/
+│   └── pages.yml            # GitHub Pages deployment from site/
+└── site/
+    ├── index.html           # Lesson path map
+    ├── lesson.html          # Interactive exercise runner
+    ├── progress.html        # Local progress summary & reset
+    ├── css/style.css        # Design tokens, layout, responsive styles
+    ├── img/                 # SVG logo and product illustration
+    └── js/
+        ├── data.js          # Topics, 25 scenarios, mini-quizzes, sources
+        ├── lessons.js       # Lesson structure & interactive steps
+        ├── exercises.js     # 8 exercise types
+        ├── lesson.js        # Lesson queue, retries, shields & keyboard controls
+        ├── map.js           # Winding lesson trail, cheatsheets & popovers
+        ├── store.js         # localStorage progress, XP & daily streak
+        └── ui.js            # Shared helpers, icons & simulated interfaces
+```
+
+## Run locally
+
+No build step or database is required; all progress stays in browser `localStorage`:
+
+```bash
+pip install -r requirements.txt
+python app.py
+```
+
+Then open `http://127.0.0.1:5000` (or serve `site/` with any static web server).
+
+## Sources & Note
+
+Educational guidance and scenario checks are mapped in [SOURCES.md](SOURCES.md).
 This is a training tool, not a service for checking real messages. All people, phone numbers and
 links in the exercises are fictional, and the simulated interfaces do not send anything.

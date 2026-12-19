@@ -55,7 +55,7 @@ function renderTopbar(active) {
   if (!el) return;
   el.innerHTML = `
     <div class="wrap topbar-inner">
-      <a class="brand" href="index.html"><img src="img/logo.svg" alt="" width="28" height="28">CyberSense</a>
+      <a class="brand" href="index.html" aria-label="CyberSense — на главную"><img src="img/logo.svg" alt="" width="28" height="28"><span class="brand-name">CyberSense</span></a>
       <nav class="nav" aria-label="Основная навигация">
         <a href="index.html" ${active === 'map' ? 'aria-current="page"' : ''}>Путь</a>
         <a href="progress.html" ${active === 'progress' ? 'aria-current="page"' : ''}>Прогресс</a>
@@ -167,7 +167,7 @@ const Scenes = {
           <div><strong>${esc(s.contact)}</strong><small>${esc(s.app)} · ${esc(s.note)}</small></div>
         </div>
         <div class="m-chat">
-          ${s.messages.map(m => `<p class="m-bubble">${s.group ? `<b class="m-author">${esc(s.group)}</b>` : ''}${withLink(m, m.match(/[a-z0-9-]+\.(example|com)[^\s]*/)?.[0])}</p>`).join('')}
+          ${s.messages.map(m => `<p class="m-bubble">${s.group ? `<b class="m-author">${esc(s.group)}</b>` : ''}${withLink(m, m.match(/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:example|com|kz|org|net)(?:\/[^\s]*)?/i)?.[0])}</p>`).join('')}
         </div>
       </div>`;
   },
