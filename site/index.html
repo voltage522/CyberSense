@@ -1,53 +1,88 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T8HVK992">
-  </script>
-  <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  </script>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#f5f3ee">
-  <meta name="description" content="Тренажёр, который учит распознавать мошенничество: короткие уроки, разные задания, путь по темам.">
-  <title>CyberSense — путь по урокам</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FCFBF7">
+  <meta name="description" content="Как распознать обман в интернете. Уроки, тесты и разборы CyberSense для взрослых и детей.">
+  <meta name="application-name" content="CyberSense">
+  <title>CyberSense — безопасность для всей семьи</title>
   <link rel="icon" href="img/logo.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/portal.css">
+  <script src="js/access.js"></script>
 </head>
-<body>
+<body class="home">
   <header class="topbar" id="topbar"></header>
-
-  <main class="wrap map-layout">
-    <div class="path-col">
-      <div class="goal-mini" id="goal-mini"></div>
-      <div id="welcome"></div>
-      <div id="units"></div>
-      <p class="path-end"></p>
+  <main class="wrap" id="main" tabindex="-1">
+    <div id="home" data-view>
+      <section class="feature" aria-label="Тест по безопасности в сети">
+        <figure class="cover">
+          <img src="img/lead.jpg" alt="Мама с дочерью вместе смотрят на экран ноутбука" width="900" height="506" fetchpriority="high">
+        </figure>
+        <div class="feature-copy" id="feature-copy">
+          <h1>Интернет без страха и&nbsp;обмана</h1>
+          <p class="standfirst">Сможете распознать обман в интернете? Проверьте себя на&nbsp;жизненных примерах.</p>
+          <a class="text-action" href="lesson.html?start=next" id="start-test">Пройти тест <span data-icon="arrowRight"></span></a>
+        </div>
+        <section class="practice" aria-label="Проверьте себя" id="test" tabindex="-1" hidden>
+          <div class="practice-top"><span class="rubric" id="counter"></span><a href="#home" aria-label="Закрыть тест" title="Закрыть тест"><span data-icon="x"></span></a></div>
+          <div id="simulation"></div>
+        </section>
+      </section>
+      <section class="paths" id="paths" aria-labelledby="paths-title">
+        <h2 id="paths-title">Уроки</h2>
+        <div class="doors">
+          <a class="door" href="map.html?route=older">
+            <img src="img/older.jpg" width="900" height="506" alt="">
+            <div><h3>Для взрослых</h3><p>Звонки, письма и покупки в интернете</p></div>
+            <span data-icon="arrowRight"></span>
+          </a>
+          <a class="door" href="map.html?route=family">
+            <img src="img/family.jpg" width="900" height="506" alt="">
+            <div><h3>Для детей и родителей</h3><p>Игры, переписка и социальные сети</p></div>
+            <span data-icon="arrowRight"></span>
+          </a>
+        </div>
+      </section>
     </div>
 
-    <aside class="side" aria-label="Цель и подсказки">
-      <section class="side-card" id="goal"></section>
-      <section class="side-card">
-        <h2 class="side-title">Как оценивать ситуации</h2>
-        <dl class="legend" id="legend"></dl>
-      </section>
-      <section class="side-card" id="sources"></section>
-      <p class="side-note">CyberSense — учебный тренажёр, а не проверка реальных сообщений. Все люди, номера и ссылки
-        в заданиях вымышлены, учебные интерфейсы ничего не отправляют.</p>
-    </aside>
+    <section id="cases" data-view hidden aria-labelledby="cases-title">
+      <h1 id="cases-title">Свежие разборы</h1>
+      <div class="filters" id="case-filters" role="group" aria-label="Для кого показать разборы">
+        <button type="button" data-filter="all" aria-pressed="true">Все случаи</button>
+        <button type="button" data-filter="older" aria-pressed="false">Для взрослых</button>
+        <button type="button" data-filter="family" aria-pressed="false">Для детей и родителей</button>
+      </div>
+      <div id="case-list"></div>
+      <p class="sr" id="case-result" role="status"></p>
+      <button class="text-action" id="more" aria-controls="case-list" type="button">Показать ещё</button>
+    </section>
+
+    <section class="essay" id="about" data-view hidden aria-labelledby="about-title">
+      <h1 id="about-title">О проекте</h1>
+      <p class="lede">CyberSense — семейный тренажёр. Здесь можно ошибиться в ответе на подозрительное сообщение, не рискуя деньгами или личными данными.</p>
+      <p>Взрослые учатся проверять просьбы о помощи, письма и объявления. Вместе с ребёнком можно обсудить, как ответить незнакомцу в игре или что делать, если друг просит код из&nbsp;СМС.</p>
+      <p>Все ситуации в уроках вымышлены. В разборах мы указываем источники, чтобы вы могли проверить советы. Занятия бесплатны, регистрация не нужна. Результаты хранятся в вашем браузере.</p>
+      <p class="byline">Автор проекта — Улан Ержанулы</p>
+      <details><summary>Источники рекомендаций</summary><ul id="references"></ul></details>
+      <details><summary>Фотографии</summary>
+        <p>Виталий Гариев —
+          <a href="https://unsplash.com/photos/mother-and-daughter-looking-at-laptop-together-QIhcMKkrDAw" target="_blank" rel="noopener noreferrer">мама с дочерью</a>,
+          <a href="https://unsplash.com/photos/elderly-woman-smiling-while-looking-at-smartphone-cHbyGVOQspk" target="_blank" rel="noopener noreferrer">женщина со смартфоном</a>,
+          <a href="https://unsplash.com/photos/father-and-son-looking-at-a-laptop-together-tBYDY8CXMyY" target="_blank" rel="noopener noreferrer">отец с сыном</a>.</p>
+        <p>Sam Grozyan — <a href="https://unsplash.com/photos/black-wireless-headphones-on-white-desk-P7KF3cTRKcE" target="_blank" rel="noopener noreferrer">наушники</a>.</p>
+        <p>Все фотографии использованы по <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">лицензии Unsplash</a>.</p>
+      </details>
+    </section>
   </main>
-
-  <div class="node-pop" id="pop" role="dialog" aria-modal="false" hidden></div>
-
   <script src="js/data.js"></script>
-  <script src="js/lessons.js"></script>
+  <script src="js/cases.js"></script>
   <script src="js/store.js"></script>
   <script src="js/ui.js"></script>
-  <script src="js/map.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/lang/content.js"></script>
+  <script src="js/locale.js"></script>
 </body>
 </html>

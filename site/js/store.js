@@ -1,16 +1,16 @@
-// Прогресс в localStorage: опыт (XP), серия дней, звёзды за уроки.
-// Структура:
-// { xp: 120, days: { '2026-11-24': 40 }, nodes: { 'phishing/l1': { stars: 3, best: 100 } } }
-
-const DAILY_GOAL = 30; // XP в день
+const DAILY_GOAL = 30;
 
 const Store = (() => {
-  const KEY = 'cybersense-v3';
-  let memory = { xp: 0, days: {}, nodes: {} }; // если localStorage недоступен
+  const KEY = 'cybersense-family-v1';
+  let memory = { xp: 0, days: {}, nodes: {} };
+  let memoryOnly = false;
 
   function load() {
+    if (memoryOnly) return memory;
     try {
-      const d = JSON.parse(localStorage.getItem(KEY));
+      const saved = localStorage.getItem(KEY);
+      const legacy = saved === null && location.protocol !== 'file:';
+      const d = JSON.parse(legacy ? localStorage.getItem('cybersense-v3') : saved);
       if (!d || typeof d !== 'object' || !d.nodes || typeof d.nodes !== 'object' || Array.isArray(d.nodes)) {
         return { xp: 0, days: {}, nodes: {} };
       }
@@ -23,14 +23,15 @@ const Store = (() => {
   }
   function save(d) {
     memory = d;
-    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* остаётся в памяти */ }
+
+    try { localStorage.setItem(KEY, JSON.stringify(d)); memoryOnly = false; }
+    catch (e) { memoryOnly = true; }
   }
 
   return {
     data: load,
     node(id) { return load().nodes[id] || null; },
 
-    // Урок пройден: сохраняем лучший результат и начисляем опыт за сегодня.
     completeNode(id, stars, accuracy, xp) {
       const d = load();
       const prev = d.nodes[id];
@@ -48,17 +49,15 @@ const Store = (() => {
   };
 })();
 
-// 'YYYY-MM-DD' по местному времени
 function dayKey(date) {
   const p = n => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
 }
 
-// Серия: сколько дней подряд был хотя бы один урок (сегодня или по вчера включительно).
 function streak() {
   const days = Store.data().days;
   const d = new Date();
-  if (!days[dayKey(d)]) d.setDate(d.getDate() - 1); // сегодня ещё не занимались — серия не сгорела
+  if (!days[dayKey(d)]) d.setDate(d.getDate() - 1);
   let n = 0;
   while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
   return n;
@@ -66,8 +65,6 @@ function streak() {
 function todayXP() { return Store.data().days[dayKey(new Date())] || 0; }
 function studiedToday() { return todayXP() > 0; }
 
-// ---------------------------------------------------------------- карта
-// Узлы раздела: урок 1, урок 2, мини-квиз, испытание.
 function unitNodes(unit) {
   const meta = CS_MAP[unit.id];
   const lessons = meta.lessons.map((l, i) => ({
@@ -75,7 +72,7 @@ function unitNodes(unit) {
   }));
   return [
     ...lessons,
-    { id: `${unit.id}/quiz`, unit, kind: 'quiz', title: 'Мини-квиз',
+    { id: `${unit.id}/quiz`, unit, kind: 'quiz', title: 'Проверка знаний',
       steps: unit.quiz.map(q => ({ type: 'choice', ...q })) },
     { id: `${unit.id}/test`, unit, kind: 'test', title: 'Испытание',
       steps: [
@@ -85,22 +82,16 @@ function unitNodes(unit) {
   ];
 }
 
-// Все узлы по порядку + статус: done / current / locked.
 function allNodes() {
   const list = CS_DATA.topics.flatMap(unitNodes);
   const nodes = Store.data().nodes;
-  let currentFound = false;
+  const started = new Set();
   list.forEach(n => {
     if (nodes[n.id]) { n.status = 'done'; n.stars = nodes[n.id].stars; }
-    else if (!currentFound) { n.status = 'current'; currentFound = true; }
-    else n.status = 'locked';
+    else if (!started.has(n.unit.audience)) {
+      n.status = 'current';
+      started.add(n.unit.audience);
+    } else n.status = 'locked';
   });
   return list;
-}
-
-function nodeMeta(node) {
-  const n = node.steps.length;
-  if (node.kind === 'test') return `${n} ${plural(n, ['задание', 'задания', 'заданий'])} · 3 щита · без второго шанса`;
-  if (node.kind === 'quiz') return `${n} ${plural(n, ['вопрос', 'вопроса', 'вопросов'])} по теме раздела`;
-  return `${n} ${plural(n, ['задание', 'задания', 'заданий'])} · ошибки повторяются в конце`;
 }

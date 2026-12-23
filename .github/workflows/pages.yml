@@ -1,5 +1,3 @@
-# Публикация папки site/ на GitHub Pages при каждом push в ветку main.
-# Один раз включите: Settings → Pages → Source: GitHub Actions.
 name: Deploy to GitHub Pages
 
 on:

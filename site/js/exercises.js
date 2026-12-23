@@ -1,9 +1,3 @@
-// Типы заданий. Каждый тип — функция (step, el, setReady), которая
-//   1) рисует задание в el,
-//   2) вызывает setReady(true), когда ответ выбран (кнопка «Проверить» становится активной),
-//   3) возвращает { pick(i), check() }. check() показывает правильный ответ и
-//      возвращает { ok, body } — body это HTML объяснения для нижней панели.
-
 const SCENARIOS = Object.fromEntries(CS_DATA.topics.flatMap(t => t.scenarios.map(s => [s.id, s])));
 
 function shuffle(list) {
@@ -15,7 +9,6 @@ function shuffle(list) {
   return a;
 }
 
-// Набор кнопок-вариантов с одиночным выбором (используют verdict, choice, tf, chat, domain).
 function singleChoice(container, onSelect) {
   const buttons = [...container.querySelectorAll('[data-opt]')];
   let selected = null;
@@ -39,32 +32,31 @@ function singleChoice(container, onSelect) {
   };
 }
 
-const kbd = i => `<kbd>${i + 1}</kbd>`;
+const kbd = i => `<kbd aria-hidden="true">${i + 1}</kbd>`;
 
 const Exercises = {
 
-  // ---------------------------------------------------- оценить ситуацию
   verdict(step, el, setReady) {
     const s = SCENARIOS[step.s];
-    const V = CS_DATA.verdicts;
+    const verdicts = CS_DATA.verdicts;
     el.innerHTML = `
       <h1 class="ex-title">Как вы оцените ситуацию?</h1>
       <p class="ex-lead">${esc(s.context)}</p>
       ${renderScene(s)}
       <div class="opts opts-3" role="group" aria-label="Варианты ответа">
-        ${Object.keys(V).map((k, i) => `
-          <button class="opt verdict-${k}" data-opt="${k}" aria-pressed="false">${icon(VERDICT_ICON[k])}<span>${V[k].label}</span>${kbd(i)}</button>`).join('')}
+        ${Object.keys(verdicts).map((k, i) => `
+          <button class="opt verdict-${k}" data-opt="${k}" aria-pressed="false">${icon(VERDICT_ICON[k])}<span>${esc(verdicts[k].label)}</span>${kbd(i)}</button>`).join('')}
       </div>`;
-    const sc = singleChoice(el, () => setReady(true));
+    const selection = singleChoice(el, () => setReady(true));
     return {
-      pick: sc.pick,
+      pick: selection.pick,
       check() {
-        sc.lock(s.answer);
-        const ok = sc.value() === s.answer;
+        selection.lock(s.answer);
+        const ok = selection.value() === s.answer;
         return {
           ok,
           body: `
-            ${ok ? '' : `<p>Правильно: <strong>${V[s.answer].label}</strong></p>`}
+            ${ok ? '' : `<p>Верный ответ — <strong>${esc(verdicts[s.answer].label)}</strong>.</p>`}
             <ul class="fb-list">${s.signs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
             <p class="fb-tip">${icon('shieldCheck')} ${esc(s.tip)}</p>`
         };
@@ -72,7 +64,6 @@ const Exercises = {
     };
   },
 
-  // ---------------------------------------------------- вопрос с вариантами
   choice(step, el, setReady) {
     const order = shuffle(step.options.map((_, i) => i));
     el.innerHTML = `
@@ -82,18 +73,17 @@ const Exercises = {
         ${order.map((orig, pos) => `
           <button class="opt" data-opt="${orig}" aria-pressed="false">${kbd(pos)}<span>${esc(step.options[orig])}</span></button>`).join('')}
       </div>`;
-    const sc = singleChoice(el, () => setReady(true));
+    const selection = singleChoice(el, () => setReady(true));
     return {
-      pick: sc.pick,
+      pick: selection.pick,
       check() {
-        sc.lock(step.correct);
-        const ok = Number(sc.value()) === step.correct;
-        return { ok, body: `${ok ? '' : `<p>Правильно: <strong>${esc(step.options[step.correct])}</strong></p>`}<p>${esc(step.why)}</p>` };
+        selection.lock(step.correct);
+        const ok = Number(selection.value()) === step.correct;
+        return { ok, body: `${ok ? '' : `<p>Верный ответ — <strong>${esc(step.options[step.correct])}</strong>.</p>`}<p>${esc(step.why)}</p>` };
       }
     };
   },
 
-  // ---------------------------------------------------- правда или миф
   tf(step, el, setReady) {
     el.innerHTML = `
       <p class="ex-kicker">${icon('target')} Правда или миф?</p>
@@ -102,24 +92,23 @@ const Exercises = {
         <button class="opt" data-opt="true" aria-pressed="false">${icon('check')}<span>Правда</span>${kbd(0)}</button>
         <button class="opt" data-opt="false" aria-pressed="false">${icon('x')}<span>Миф</span>${kbd(1)}</button>
       </div>`;
-    const sc = singleChoice(el, () => setReady(true));
+    const selection = singleChoice(el, () => setReady(true));
     return {
-      pick: sc.pick,
+      pick: selection.pick,
       check() {
-        sc.lock(String(step.answer));
-        const ok = sc.value() === String(step.answer);
+        selection.lock(String(step.answer));
+        const ok = selection.value() === String(step.answer);
         return { ok, body: `<p>Это <strong>${step.answer ? 'правда' : 'миф'}</strong>. ${esc(step.why)}</p>` };
       }
     };
   },
 
-  // ---------------------------------------------------- ответ в переписке
   chat(step, el, setReady) {
     const order = shuffle(step.options.map((_, i) => i));
     el.innerHTML = `
       <h1 class="ex-title">${esc(step.prompt)}</h1>
       <figure class="scene">
-        <figcaption class="scene-label">${icon('shield')} Учебная симуляция · всё вымышлено</figcaption>
+        <figcaption class="scene-label">${icon('shield')} Учебная переписка · ответы никуда не отправляются</figcaption>
         <div class="m-phone">
           <div class="m-phone-head"><span class="m-avatar">${esc(initials(step.contact))}</span>
             <div><strong>${esc(step.contact)}</strong><small>${esc(step.app)} · ${esc(step.note)}</small></div></div>
@@ -130,23 +119,22 @@ const Exercises = {
         ${order.map((orig, pos) => `
           <button class="opt reply" data-opt="${orig}" aria-pressed="false">${kbd(pos)}<span>${esc(step.options[orig].t)}</span></button>`).join('')}
       </div>`;
-    const sc = singleChoice(el, () => setReady(true));
+    const selection = singleChoice(el, () => setReady(true));
     const correct = step.options.findIndex(o => o.ok);
     return {
-      pick: sc.pick,
+      pick: selection.pick,
       check() {
-        const chosen = step.options[Number(sc.value())];
-        sc.lock(correct);
+        const chosen = step.options[Number(selection.value())];
+        selection.lock(correct);
         el.querySelector('#chat').insertAdjacentHTML('beforeend', `<p class="m-bubble mine">${esc(chosen.t)}</p>`);
         return {
           ok: chosen.ok,
-          body: `<p>${esc(chosen.result)}</p>${chosen.ok ? '' : `<p>Лучше ответить: <strong>${esc(step.options[correct].t)}</strong></p>`}`
+          body: `<p>${esc(chosen.result)}</p>${chosen.ok ? '' : `<p>Можно ответить так — <strong>«${esc(step.options[correct].t)}»</strong>.</p>`}`
         };
       }
     };
   },
 
-  // ---------------------------------------------------- найди подвох
   spot(step, el, setReady) {
     const head = {
       sms: `<div class="m-phone-head"><span class="m-avatar">${esc(initials(step.sender))}</span><div><strong>${esc(step.sender)}</strong><small>SMS</small></div></div>`,
@@ -159,7 +147,7 @@ const Exercises = {
       <h1 class="ex-title">${esc(step.prompt)}</h1>
       <p class="ex-lead">Нажимайте на фрагменты текста. Можно выбрать несколько.</p>
       <figure class="scene">
-        <figcaption class="scene-label">${icon('shield')} Учебная симуляция · всё вымышлено</figcaption>
+        <figcaption class="scene-label">${icon('shield')} Учебный пример</figcaption>
         <div class="m-phone wide">${head}
           <div class="m-chat"><p class="m-bubble spot-text">
             ${step.parts.map((p, i) => p.plain ? esc(p.t)
@@ -188,14 +176,13 @@ const Exercises = {
         const bad = step.parts.filter(p => p.bad);
         return {
           ok,
-          body: `${ok ? '' : '<p>Пунктиром отмечено то, что вы пропустили, красным — лишнее.</p>'}
+          body: `${ok ? '' : '<p>Вот на что стоит обратить внимание в сообщении.</p>'}
             <ul class="fb-list">${bad.map(p => `<li><strong>«${esc(p.t)}»</strong> — ${esc(p.why)}</li>`).join('')}</ul>`
         };
       }
     };
   },
 
-  // ---------------------------------------------------- настоящий домен
   domain(step, el, setReady) {
     el.innerHTML = `
       <p class="ex-kicker">${icon('globe')} Читаем адрес</p>
@@ -203,20 +190,19 @@ const Exercises = {
       <div class="url-puzzle" role="group" aria-label="Части адреса">
         ${step.chips.map((c, i) => `<button class="url-chip" data-opt="${i}" aria-pressed="false">${esc(c.t)}</button>`).join('')}
       </div>
-      <p class="ex-lead">Подсказка: настоящий домен — это последние две части перед первым «/».</p>`;
-    const sc = singleChoice(el, () => setReady(true));
+      <p class="ex-lead">Посмотрите, какое имя стоит перед знаком «/». Знакомые слова в начале адреса могут запутать.</p>`;
+    const selection = singleChoice(el, () => setReady(true));
     const real = step.chips.findIndex(c => c.real);
     return {
-      pick: sc.pick,
+      pick: selection.pick,
       check() {
-        sc.lock(real);
-        const ok = Number(sc.value()) === real;
-        return { ok, body: `<p>Настоящий домен: <strong>${esc(step.chips[real].t)}</strong>. ${esc(step.why)}</p>` };
+        selection.lock(real);
+        const ok = Number(selection.value()) === real;
+        return { ok, body: `<p>Имя сайта — <strong>${esc(step.chips[real].t)}</strong>. ${esc(step.why)}</p>` };
       }
     };
   },
 
-  // ---------------------------------------------------- разложи по группам
   sort(step, el, setReady) {
     const items = shuffle(step.items.map((it, i) => ({ ...it, i })));
     const answers = {};
@@ -253,12 +239,14 @@ const Exercises = {
             if (Number(b.dataset.bin) === it.bin) b.classList.add('right-bin');
           });
         });
-        return { ok, body: `${ok ? '' : '<p>Правильная группа подсвечена в каждой строке.</p>'}<p>${esc(step.why)}</p>` };
+
+        const corrections = items.filter(it => answers[it.i] !== it.bin);
+        const list = corrections.map(it => `<li>${esc(it.t)} — <strong>${esc(step.bins[it.bin])}</strong></li>`).join('');
+        return { ok, body: `${ok ? '' : `<ul class="fb-list">${list}</ul>`}<p>${esc(step.why)}</p>` };
       }
     };
   },
 
-  // ---------------------------------------------------- расставь по порядку
   order(step, el, setReady) {
     const bank = shuffle(step.steps.map((t, i) => ({ t, i })));
     const chosen = [];
@@ -272,7 +260,7 @@ const Exercises = {
     const bankEl = el.querySelector('#bank');
     let locked = false;
 
-    function draw() {
+    function draw(focusPosition) {
       slots.innerHTML = step.steps.map((_, pos) => {
         const c = chosen[pos];
         return c ? `<li><button class="order-item" data-pos="${pos}">${esc(c.t)}</button></li>`
@@ -282,13 +270,23 @@ const Exercises = {
         .map(b => `<button class="order-chip" data-i="${b.i}">${esc(b.t)}</button>`).join('');
       slots.querySelectorAll('.order-item').forEach(btn => btn.addEventListener('click', () => {
         if (locked) return;
-        chosen.splice(Number(btn.dataset.pos), 1); draw();
+        const index = Number(btn.dataset.pos);
+        chosen.splice(index, 1);
+        draw(index);
       }));
       bankEl.querySelectorAll('.order-chip').forEach(btn => btn.addEventListener('click', () => {
         if (locked) return;
-        chosen.push(bank.find(b => b.i === Number(btn.dataset.i))); draw();
+        const index = [...bankEl.querySelectorAll('.order-chip')].indexOf(btn);
+        chosen.push(bank.find(b => b.i === Number(btn.dataset.i)));
+        draw(index);
       }));
       setReady(chosen.length === step.steps.length);
+      // Выбранная кнопка исчезает. Фокус остаётся на той же позиции.
+      if (focusPosition !== undefined) {
+        const available = bankEl.querySelectorAll('.order-chip');
+        const next = available[Math.min(focusPosition, available.length - 1)] || document.getElementById('action');
+        next?.focus();
+      }
     }
     draw();
 
@@ -296,7 +294,7 @@ const Exercises = {
       pick: i => bankEl.querySelectorAll('.order-chip')[i]?.click(),
       check() {
         locked = true;
-        const ok = chosen.every((c, pos) => c.i === pos);
+        const ok = chosen.length === step.steps.length && chosen.every((c, pos) => c.i === pos);
         slots.querySelectorAll('.order-item').forEach((btn, pos) => {
           btn.disabled = true;
           btn.classList.add(chosen[pos].i === pos ? 'is-correct' : 'is-wrong');

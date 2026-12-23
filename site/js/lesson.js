@@ -1,23 +1,34 @@
-// Прохождение урока: задание → «Проверить» → объяснение → «Дальше».
-// Ошибки в обычном уроке повторяются в конце. В испытании — 3 щита и без повторов.
-
 const stage = document.getElementById('stage');
 const foot = document.getElementById('foot');
 const fb = document.getElementById('fb');
 const action = document.getElementById('action');
-const bar = document.getElementById('bar');
+const progressBar = document.getElementById('bar');
 const statusEl = document.getElementById('status');
 
-const nodeId = new URLSearchParams(location.search).get('n');
-const node = allNodes().find(n => n.id === nodeId);
+function requestedLesson() {
+  const params = new URLSearchParams(location.search);
+  const nodes = allNodes();
+  if (params.get('start') !== 'next' || params.has('n')) {
+    return nodes.find(n => n.id === params.get('n'));
+  }
+
+  let preferred = 'older';
+  try { if (localStorage.getItem('cs-last-route') === 'family') preferred = 'family'; } catch {}
+  const available = nodes.filter(n => n.status === 'current');
+  return available.find(n => n.unit.audience === preferred) || available[0]
+    || nodes.find(n => n.unit.audience === preferred) || nodes[0];
+}
+const node = requestedLesson();
+const route = node?.unit.audience === 'family' ? 'family' : 'older';
+const backToMap = 'map.html?route=' + route + '#current';
+document.querySelector('.lesson-top-inner').insertAdjacentHTML('beforeend', Access.controls());
 const isTest = node && node.kind === 'test';
 
 let steps, queue, pos = 0, resolved = 0, current = null;
-let mode = 'answer';          // 'answer' — ждём ответ; 'continue' — показано объяснение
+let mode = 'answer';
 let lives = 3, combo = 0, xp = 0, mistakes = 0;
-const firstTry = new Set();   // задания, решённые с первой попытки
+const firstTry = new Set();
 
-// ---------------------------------------------------------------- старт
 function start() {
   if (!node) return message('Урок не найден', 'Вернитесь на карту и выберите урок.');
   if (node.status === 'locked') return message('Урок пока закрыт', 'Сначала пройдите предыдущие уроки на карте.');
@@ -46,7 +57,6 @@ function renderStep() {
   stage.focus({ preventScroll: true });
 }
 
-// ---------------------------------------------------------------- проверка
 function check() {
   const item = queue[pos];
   const res = current.check();
@@ -61,7 +71,7 @@ function check() {
     combo = 0;
     mistakes++;
     if (isTest) { lives--; resolved++; }
-    else if (!item.retry) queue.push({ ...item, retry: true }); // вернётся в конце урока
+    else if (!item.retry) queue.push({ ...item, retry: true });
     else resolved++;
   }
 
@@ -88,15 +98,14 @@ function next() {
 
 function renderStatus() {
   const pct = Math.round(resolved / steps.length * 100);
-  bar.style.width = pct + '%';
-  bar.parentElement.setAttribute('aria-valuenow', pct);
+  progressBar.style.width = pct + '%';
+  progressBar.parentElement.setAttribute('aria-valuenow', pct);
   statusEl.innerHTML = isTest
     ? `<span class="lives" aria-label="Осталось щитов: ${lives}">${[0, 1, 2].map(i =>
         `<span class="life ${i < lives ? 'on' : ''}">${icon('shield')}</span>`).join('')}</span>`
     : `<span class="xp-live">${icon('bolt')}<b class="num">${xp}</b></span>`;
 }
 
-// ---------------------------------------------------------------- финал
 function finish() {
   const accuracy = firstTry.size / steps.length;
   const stars = isTest ? lives : accuracy >= 0.9 ? 3 : accuracy >= 0.6 ? 2 : 1;
@@ -104,13 +113,14 @@ function finish() {
   const total = xp + bonus;
   const extendsStreak = !studiedToday();
   Store.completeNode(node.id, stars, Math.round(accuracy * 100), total);
+  try { localStorage.setItem('cs-last-route', route); } catch {}
   const s = streak();
 
   const titles = { 3: 'Безупречно!', 2: 'Хорошая работа', 1: 'Урок пройден' };
   foot.className = 'lesson-foot done';
   fb.innerHTML = '';
-  bar.style.width = '100%';
-  bar.parentElement.setAttribute('aria-valuenow', '100');
+  progressBar.style.width = '100%';
+  progressBar.parentElement.setAttribute('aria-valuenow', '100');
   stage.innerHTML = `
     <div class="narrow finish">
       <div class="stars-row" aria-label="Звёзд: ${stars} из 3">
@@ -128,12 +138,14 @@ function finish() {
     </div>`;
   action.textContent = 'Продолжить';
   action.disabled = false;
-  action.onclick = () => { location.href = 'index.html#current'; };
+  action.onclick = () => { location.href = backToMap; };
   action.focus({ preventScroll: true });
   mode = 'done';
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function failScreen() {
+  window.scrollTo({ top: 0, behavior: 'instant' });
   foot.className = 'lesson-foot bad';
   fb.innerHTML = '';
   stage.innerHTML = `
@@ -141,7 +153,7 @@ function failScreen() {
       <div class="stars-row">${[0, 1, 2].map(() => `<span class="big-star">${icon('shield')}</span>`).join('')}</div>
       <h1 class="finish-title">Щиты закончились</h1>
       <p class="ex-lead">В испытании можно ошибиться только дважды. Повторите уроки раздела и попробуйте снова — задания будут в другом порядке.</p>
-      <div class="actions"><a class="btn" href="index.html#current">${icon('arrowLeft')} На карту</a></div>
+      <div class="actions"><a class="btn" href="${backToMap}">${icon('arrowLeft')} На карту</a></div>
     </div>`;
   action.textContent = 'Попробовать снова';
   action.disabled = false;
@@ -152,10 +164,9 @@ function failScreen() {
 function message(title, text) {
   foot.hidden = true;
   stage.innerHTML = `<div class="narrow finish"><h1 class="finish-title">${esc(title)}</h1>
-    <p class="ex-lead">${esc(text)}</p><div class="actions"><a class="btn primary" href="index.html">На карту</a></div></div>`;
+    <p class="ex-lead">${esc(text)}</p><div class="actions"><a class="btn primary" href="${backToMap}">На карту</a></div></div>`;
 }
 
-// ---------------------------------------------------------------- управление
 action.addEventListener('click', () => {
   if (mode === 'answer') check();
   else if (mode === 'continue') next();
@@ -163,16 +174,15 @@ action.addEventListener('click', () => {
 
 document.getElementById('quit').addEventListener('click', quit);
 function quit() {
-  if (mode !== 'done' && pos + resolved > 0 && !confirm('Выйти из урока? Прогресс этого урока не сохранится.')) return;
-  location.href = 'index.html';
+  if (mode !== 'done' && pos + resolved > 0 && !confirm(Locale.t('Выйти из урока? Прогресс этого урока не сохранится.'))) return;
+  location.href = backToMap;
 }
 
-// 1–9 — выбрать вариант, Enter — проверить / дальше, Esc — выйти.
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('select')) return;
   if (e.key === 'Enter') {
-    if (e.target.closest('#quit, a, summary')) return;
-    if (e.target.matches('.opt:not([aria-pressed="true"]), .url-chip:not([aria-pressed="true"]), .seg-btn:not([aria-pressed="true"]), .order-chip, .order-item') && e.target.matches(':focus-visible')) return;
+
+    if (e.target.closest('a, summary, button')) return;
     if (!action.disabled) { e.preventDefault(); action.click(); }
     return;
   }

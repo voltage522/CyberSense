@@ -1,82 +1,29 @@
-# CyberSense
+# CyberSense v1.0.0
 
-An interactive trainer that teaches you to recognize online scams.
-
-**Website:** https://voltage522.github.io/CyberSense/
-
-> **Pre-release v0.1.0.** This is not the final version: exercises are still being reviewed,
-> and things may change.
-
-## What it is
-
-CyberSense is a student project by Ulan Yerzhanuly. Instead of long articles, you practice on
-realistic situations — text messages, emails, websites, chats and listings — and learn to tell
-a normal message from a scam.
-
-The interface and lessons are currently in Russian.
-
-## How it works
-
-- **Lesson map.** Five sections follow one path: the next lesson unlocks after the previous one.
-- **Short lessons.** Each has a few exercises. After every answer you immediately see whether you were right, and why.
-- **Different exercise types.** Judge a situation, spot the red flags in a message, find the real website
-  address, reply to a scammer in a chat, sort items into groups, put steps in order, "true or myth".
-- **Mistakes come back.** A wrong exercise is repeated at the end of the lesson.
-- **Challenge.** Each section ends with a test of everything in it, with three "shields".
-- **Motivation.** Experience points (XP), stars for lessons, a daily streak and a daily goal.
-
-## Topics
-
-1. Phishing in SMS and email
-2. Fake websites
-3. Messengers
-4. Online shopping
-5. Accounts and passwords
-
-## Three possible answers
-
-- **Safe** — no signs of a threat.
-- **Suspicious** — worth checking through another, trusted channel.
-- **Scam** — clear signs of fraud.
-
-## Project structure
-
-```text
-cybersense/
-├── app.py                   # Optional local Flask server for site/
-├── requirements.txt         # Python dependency (flask>=3.0)
-├── SOURCES.md               # Verified educational sources for scenarios
-├── .github/workflows/
-│   └── pages.yml            # GitHub Pages deployment from site/
-└── site/
-    ├── index.html           # Lesson path map
-    ├── lesson.html          # Interactive exercise runner
-    ├── progress.html        # Local progress summary & reset
-    ├── css/style.css        # Design tokens, layout, responsive styles
-    ├── img/                 # SVG logo and product illustration
-    └── js/
-        ├── data.js          # Topics, 25 scenarios, mini-quizzes, sources
-        ├── lessons.js       # Lesson structure & interactive steps
-        ├── exercises.js     # 8 exercise types
-        ├── lesson.js        # Lesson queue, retries, shields & keyboard controls
-        ├── map.js           # Winding lesson trail, cheatsheets & popovers
-        ├── store.js         # localStorage progress, XP & daily streak
-        └── ui.js            # Shared helpers, icons & simulated interfaces
-```
+[CyberSense](https://voltage522.github.io/CyberSense/) is a browser-based trainer for identifying online scams. It has two independent courses, 28 stages and eight exercise formats. The interface and lessons are available in Russian, Kazakh and English.
 
 ## Run locally
 
-No build step or database is required; all progress stays in browser `localStorage`:
+The site uses HTML, CSS and JavaScript. It needs no build step or database. From the repository root, run
 
-```bash
-pip install -r requirements.txt
-python app.py
+```sh
+python -m http.server 8000 --directory site --bind 127.0.0.1
 ```
 
-Then open `http://127.0.0.1:5000` (or serve `site/` with any static web server).
+Open [localhost on port 8000](http://127.0.0.1:8000/). To use the optional Flask server, run `python -m pip install -r requirements.txt` and `python app.py`, then open [port 5000](http://127.0.0.1:5000/).
 
-## Sources & Note
+## Structure
 
-Educational guidance and scenario checks are mapped in [SOURCES.md](SOURCES.md).
-This is a training tool, not a service for checking real messages. All people, phone numbers and
-links in the exercises are fictional, and the simulated interfaces do not send anything.
+| Path | Purpose |
+| --- | --- |
+| `site/index.html` | Home page, case studies and project information |
+| `site/map.html`, `site/lesson.html`, `site/progress.html` | Course selection, practice and results |
+| `site/js/data.js`, `lessons.js`, `cases.js` | Scenarios, lesson order and case studies |
+| `site/js/exercises.js`, `lesson.js` | Answer checks, retries and scoring |
+| `site/js/locale.js`, `site/js/lang/content.js` | Language selection and translations |
+| `site/js/store.js` | Progress, streaks and daily goals |
+| `.github/workflows/pages.yml` | Deploys `site/` to GitHub Pages on pushes to `main` |
+
+Progress is stored in the browser's `localStorage`. Keep existing lesson indices stable when adding material. Exercises use fictional messages and do not send user input to a server.
+
+[Sources and asset credits](SOURCES.md) · [Project by Ulan Yerzhanuly](https://github.com/voltage522)
