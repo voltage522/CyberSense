@@ -109,7 +109,7 @@ renderCases();
 
 function shareText(c) {
   const t = Locale.t;
-  return [t(c.title), t(c.situation), t('Что делать') + ' — ' + t(c.action)].join('\n\n');
+  return [t(c.title), t(c.situation), t('Что делать') + ' — ' + t(c.action), t('Источник') + ' — ' + c.url].join('\n\n');
 }
 window.addEventListener('languagechange', () => {
   for (const area of feed.querySelectorAll('.manual')) {

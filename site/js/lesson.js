@@ -60,6 +60,7 @@ function renderStep() {
 function check() {
   const item = queue[pos];
   const res = current.check();
+  const source = practiceSources[item.step.ref];
   mode = 'continue';
 
   if (res.ok) {
@@ -81,7 +82,8 @@ function check() {
   fb.innerHTML = `
     <p class="fb-head">${icon(res.ok ? 'check' : 'x')} ${title}
       ${res.ok && combo >= 3 ? `<span class="combo">${icon('bolt')} ${combo} подряд</span>` : ''}</p>
-    <div class="fb-body">${res.body}</div>
+    <div class="fb-body">${res.body}
+      ${source ? `<p><a href="${esc(source)}" target="_blank" rel="noopener noreferrer">Источник · ${new URL(source).hostname.replace(/^www\./, "")}</a></p>` : ''}</div>
     ${!res.ok && !isTest && !item.retry ? '<p class="fb-note">Это задание вернётся в конце урока.</p>' : ''}`;
   action.textContent = 'Дальше';
   action.disabled = false;
@@ -112,7 +114,7 @@ function finish() {
   const bonus = 10 + (accuracy === 1 ? 10 : 0);
   const total = xp + bonus;
   const extendsStreak = !studiedToday();
-  Store.completeNode(node.id, stars, Math.round(accuracy * 100), total);
+  const awards = Awards.update(() => Store.completeNode(node.id, stars, Math.round(accuracy * 100), total));
   try { localStorage.setItem('cs-last-route', route); } catch {}
   const s = streak();
 
@@ -128,6 +130,7 @@ function finish() {
       </div>
       <h1 class="finish-title">${titles[stars]}</h1>
       <p class="ex-lead">${esc(node.unit.title)} · ${esc(node.title)}</p>
+      ${awards}
       <div class="finish-stats">
         <div><span class="lab">Опыт</span><span class="val num">+${total} XP</span></div>
         <div><span class="lab">С первой попытки</span><span class="val num">${Math.round(accuracy * 100)}%</span></div>

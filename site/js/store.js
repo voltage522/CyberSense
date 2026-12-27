@@ -17,6 +17,8 @@ const Store = (() => {
       return {
         xp: Number.isFinite(Number(d.xp)) ? Number(d.xp) : 0,
         days: d.days && typeof d.days === 'object' && !Array.isArray(d.days) ? d.days : {},
+        perfectRun: Number(d.perfectRun) || 0,
+        perfectBest: Number(d.perfectBest) || 0,
         nodes: d.nodes
       };
     } catch (e) { return memory; }
@@ -32,6 +34,12 @@ const Store = (() => {
     data: load,
     node(id) { return load().nodes[id] || null; },
 
+    markWatched(id) {
+      const d = load();
+      d.nodes['watch/' + id] = { watched: true };
+      save(d);
+    },
+
     completeNode(id, stars, accuracy, xp) {
       const d = load();
       const prev = d.nodes[id];
@@ -39,9 +47,14 @@ const Store = (() => {
         stars: Math.max(stars, prev ? prev.stars : 0),
         best: Math.max(accuracy, prev ? prev.best : 0)
       };
+      // Only completed lessons affect the perfect run. Quizzes and videos are independent.
+      if (/\/l\d+$/.test(id)) {
+        d.perfectRun = accuracy === 100 ? (d.perfectRun || 0) + 1 : 0;
+        d.perfectBest = Math.max(d.perfectBest || 0, d.perfectRun);
+      }
       d.xp += xp;
       const today = dayKey(new Date());
-      d.days[today] = (d.days[today] || 0) + xp;
+      if (xp > 0) d.days[today] = (d.days[today] || 0) + xp;
       save(d);
     },
 

@@ -1,0 +1,41 @@
+.award-icon { width:3.75rem; height:auto; flex:none; color:var(--accent); --glyph:#fff9e8; --rim:#eac57e }
+#awards { margin-bottom:3rem }
+.rank-band { display:flex; align-items:center; gap:clamp(1rem,3vw,2.3rem); color:var(--bg); background:var(--accent); padding:clamp(1.2rem,3vw,2.25rem); border-radius:var(--radius) }
+.rank-band .award-icon { width:clamp(4rem,9vw,7rem); color:#f5d99c; --glyph:#144b38; --rim:#99692c }
+.rank-body { flex:1; min-width:0; font-size:1rem }
+.rank-band h2 { font:500 clamp(1.55rem,3vw,2.25rem)/1.22 var(--serif); margin-top:.25rem }
+.rank-body progress { display:block; width:100%; height:.55rem; appearance:none; border:0; border-radius:1rem; overflow:hidden; background:#ffffff38; margin:1.15rem 0 .7rem }
+.rank-body progress::-webkit-progress-bar { background:transparent }
+.rank-body progress::-webkit-progress-value { background:#f5d99c }
+.rank-body progress::-moz-progress-bar { background:#f5d99c }
+.rank-meta,.award-title { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.35rem 1rem }
+.rank-list summary { cursor:pointer; padding:1rem 0; color:var(--accent); font-size:1rem; font-weight:500 }
+.rank-list ol,.badges { list-style:none; padding:0; margin:0 }
+.rank-list li { display:flex; gap:1rem; align-items:center; padding:.6rem; font-size:1rem }
+.rank-list li b { margin-left:auto; white-space:nowrap }
+.rank-list .award-icon,.awards-new .award-icon { width:2.65rem }
+.rank-list [aria-current] { background:var(--accent-soft); border-radius:8px }
+.award-title { margin:1.8rem 0 1rem }
+.award-title>span { color:var(--accent); font-weight:600 }
+.badges { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:5% }
+.badges li { display:flex; align-items:flex-start; gap:1rem; padding:1.3rem 0; border-top:1px solid var(--line) }
+.badges h3 { font-size:1.15rem; line-height:1.3; letter-spacing:normal }
+.badges p { font-size:1rem; line-height:1.45; color:var(--muted); margin:.32rem 0 }
+.badges small { font-size:.91rem; color:var(--accent); font-weight:600 }
+.pending .award-icon { color:var(--sunken); --glyph:#59625d; --rim:var(--line) }
+.pending small { color:var(--muted); font-weight:400 }
+.awards-new { display:flex; justify-content:center; flex-wrap:wrap; gap:.7rem; margin:1rem 0 }
+.awards-new>div { display:flex; gap:.75rem; align-items:center; text-align:left; padding:.65rem 1rem; background:var(--accent-soft); border-radius:var(--radius); color:var(--accent) }
+.awards-new small,.awards-new strong { display:block; line-height:1.4 }
+@media(prefers-reduced-motion:no-preference){
+  .awards-new .award-icon { animation:earn .6s ease-out both }
+  @keyframes earn { from { transform:scale(.6) rotate(-22deg); opacity:0 } 65% { transform:scale(1.12) rotate(6deg) } to { transform:none; opacity:1 } }
+}
+@media(max-width:780px){ .badges { grid-template-columns:1fr } }
+@media(max-width:520px){
+  .rank-band { display:block; position:relative }
+  .rank-band .award-icon { position:absolute; right:1rem; top:1rem; width:3.25rem }
+  .rank-band h2 { padding-right:3.4rem }
+  .rank-body { font-size:.94rem }
+  .badges .award-icon { width:3.1rem }
+}

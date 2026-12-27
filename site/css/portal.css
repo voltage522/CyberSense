@@ -250,7 +250,7 @@ summary::-webkit-details-marker { display:none; }
   .topbar-inner { gap:16px; }
   .topbar-inner .care { gap:13px; }
 }
-@container (max-width: 67rem) {
+@container (max-width: 75rem) {
   .topbar-inner { gap:16px; }
   .menu-toggle { display:flex; width:46px; order:5; }
   .menu-toggle .icon { width:26px; height:26px; }

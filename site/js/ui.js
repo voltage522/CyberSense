@@ -46,6 +46,7 @@ function renderTopbar(active) {
     ['home', 'Главная', home + '#home'],
     ['map', 'Уроки', 'map.html'],
     ['cases', 'Разборы', home + '#cases'],
+    ['videos', 'Видеотека', 'videos.html'],
     ['about', 'О проекте', home + '#about']
   ];
   header.innerHTML = `

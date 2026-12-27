@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/portal.css">
   <link rel="stylesheet" href="css/progress.css">
   <script src="js/access.js"></script>
+  <link rel="stylesheet" href="css/awards.css">
 </head>
 <body>
   <header class="topbar" id="topbar"></header>
@@ -24,6 +25,8 @@
       </div>
       <div id="next-step"></div>
     </div>
+    <div id="awards"></div>
+    <section id="video-progress" class="journal-spread" hidden></section>
     <div id="content"></div>
     <footer class="journal-foot">
       <p>Результаты сохраняются только в этом браузере.</p>
@@ -33,7 +36,10 @@
 
   <script src="js/data.js"></script>
   <script src="js/lessons.js"></script>
+  <script src="js/practice.js"></script>
+  <script src="js/video-data.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/awards.js"></script>
   <script src="js/ui.js"></script>
   <script>
     const routes = { older: 'Для взрослых', family: 'Для детей и родителей' };
@@ -72,9 +78,18 @@
     }
 
     function render() {
+      Awards.render(document.getElementById('awards'));
       const nodes = allNodes();
       const done = nodes.filter(n => n.status === 'done');
-      reset.hidden = !done.length;
+      const records = Store.data().nodes;
+      const watched = CS_VIDEOS.flatMap(v => [v.ru,v.kk]).filter(c => records['watch/'+c.id]).length;
+      const tests = CS_VIDEOS.map(v => records['video/'+v.id]).filter(Boolean);
+      const video = document.getElementById('video-progress');
+      video.hidden = !watched && !tests.length;
+      video.innerHTML = `<h2 class="journal-title"><a href="videos.html">Видеотека</a></h2>
+        <div><span>Просмотрено</span> ${watched}/${CS_VIDEOS.length*2}
+        <br><span>Тесты завершены</span> ${tests.length}/${CS_VIDEOS.length} · ${tests.reduce((sum,t)=>sum+t.stars*10,0)} XP</div>`;
+      reset.hidden = !done.length && video.hidden;
       if (!done.length) {
         overview.innerHTML = '<p class="empty">Здесь появятся ваши результаты после первого урока.</p>';
         nextStep.innerHTML = `<h2 class="journal-kicker">Выберите курс</h2>${chooseRoute()}`;
@@ -120,7 +135,7 @@
     }
 
     reset.addEventListener('click', () => {
-      if (!confirm(Locale.t('Удалить результаты обоих курсов, опыт, серию и звёзды? Отменить это действие нельзя.'))) return;
+      if (!confirm(Locale.t('Удалить результаты, ранги, бейджи, опыт, серию и звёзды? Отменить это действие нельзя.'))) return;
       Store.reset();
       try { localStorage.removeItem('cs-last-route'); } catch {}
       render();
