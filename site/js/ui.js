@@ -52,7 +52,7 @@ function renderTopbar(active) {
   header.innerHTML = `
     <a class="skip" href="#main">К содержанию</a>
     <div class="wrap topbar-inner">
-      <a class="brand" href="${home}#home" aria-label="CyberSense — на главную"><img src="img/logo.svg" alt="" width="36" height="36">CyberSense</a>
+      <a class="brand" href="${home}#home" aria-label="CyberSense — на главную"><img src="img/logo.svg" alt="" width="36" height="36"><span>CyberSense</span></a>
       <button class="menu-toggle" type="button" aria-label="Меню" aria-controls="navigation" aria-expanded="false">${icon('menu')}</button>
       <nav id="navigation" class="nav" aria-label="Главное меню">
         ${links.map(([id, title, url]) => `<a data-page="${id}" href="${url}" ${active === id ? 'aria-current="page"' : ''}>${title}</a>`).join('')}
